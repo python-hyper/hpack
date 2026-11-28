@@ -599,9 +599,6 @@ class Decoder:
         """
         Decodes a header represented with a literal.
         """
-        if isinstance(data, memoryview):
-            data = data.tobytes()  # pragma: no cover
-
         total_consumed = 0
 
         # When should_index is true, if the low six bits of the first byte are
@@ -631,26 +628,24 @@ class Decoder:
             data = data[1:]
 
             length, consumed = decode_integer(data, 7)
-            name = data[consumed:consumed + length]
-            if len(name) != length:
+            raw_name = data[consumed:consumed + length]
+            if len(raw_name) != length:
                 msg = "Truncated header block"
                 raise HPACKDecodingError(msg)
 
-            if data[0] & 0x80:
-                name = decode_huffman(name)
+            name = decode_huffman(raw_name) if data[0] & 0x80 else bytes(raw_name)
             total_consumed = consumed + length + 1  # Since we moved forward 1.
 
         data = data[consumed + length:]
 
         # The header value is definitely length-based.
         length, consumed = decode_integer(data, 7)
-        value = data[consumed:consumed + length]
-        if len(value) != length:
+        raw_value = data[consumed:consumed + length]
+        if len(raw_value) != length:
             msg = "Truncated header block"
             raise HPACKDecodingError(msg)
 
-        if data[0] & 0x80:
-            value = decode_huffman(value)
+        value = decode_huffman(raw_value) if data[0] & 0x80 else bytes(raw_value)
 
         # Updated the total consumed length.
         total_consumed += length + consumed
