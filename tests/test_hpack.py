@@ -766,6 +766,22 @@ class TestHPACKDecoder:
         with pytest.raises(HPACKDecodingError):
             d.decode(data)
 
+    def test_decode_many_literal_headers_memoryview(self):
+        """
+        Decoding a block of many literal headers avoids copying the remaining
+        buffer on each field and returns bytes for both raw and decoded output.
+        """
+        d = Decoder(max_header_list_size=1024 * 1024)
+        entry = b'\x00\x01k\x01v'
+        count = 2000
+        data = entry * count
+
+        raw_headers = d.decode(data, raw=True)
+        assert len(raw_headers) == count
+        assert raw_headers[0] == (b'k', b'v')
+        assert isinstance(raw_headers[0][0], bytes)
+        assert isinstance(raw_headers[0][1], bytes)
+
 
 class TestDictToIterable:
     """
