@@ -696,6 +696,46 @@ class TestHPACKDecoder:
         with pytest.raises(InvalidTableSizeError):
             d.decode(data)
 
+    def test_header_table_size_setter_updates_max_allowed(self):
+        """
+        Setting header_table_size via the public setter also sets the
+        maximum allowed table size, so dynamic table size updates up to
+        that value are accepted.
+        """
+        d = Decoder()
+        d.header_table_size = 8192
+        assert d.max_allowed_table_size == 8192
+
+        # Dynamic table size update to 8192.
+        assert d.decode(b"\x3f\xe1\x3f") == []
+
+    def test_encoder_table_size_update_still_bounded_by_max_allowed(self):
+        """
+        A peer table size update beyond the (setter-configured) maximum is
+        still rejected: updating the table size does not raise the limit.
+        """
+        d = Decoder()
+        d.header_table_size = 4096
+
+        with pytest.raises(InvalidTableSizeError):
+            d.decode(b"\x3f\xe1\x3f")
+
+        assert d.max_allowed_table_size == 4096
+
+    def test_table_size_update_does_not_change_max_allowed(self):
+        """
+        Receiving a dynamic table size update changes the current table
+        size, not the maximum allowed.
+        """
+        d = Decoder()
+        d.header_table_size = 8192
+
+        # Dynamic table size update to 4096.
+        assert d.decode(b"\x3f\xe1\x1f") == []
+
+        assert d.header_table_size == 4096
+        assert d.max_allowed_table_size == 8192
+
     def test_table_size_not_adjusting(self):
         """
         If the header table size is shrunk, and then the remote peer doesn't
