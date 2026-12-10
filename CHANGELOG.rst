@@ -12,6 +12,9 @@ dev
 
 **Bugfixes**
 
+- Reject variable integer encodings above the uint32 implementation limit,
+  including six-octet encodings that terminate above the limit.
+
 
 4.2.0 (2026-06-22)
 ------------------
