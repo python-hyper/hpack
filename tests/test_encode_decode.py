@@ -145,3 +145,29 @@ class TestEncodingProperties:
         """
         with pytest.raises(HPACKDecodingError):
             decode_integer(b'\xff\xff\xff\xff\xff\xff', 5)
+
+    @pytest.mark.parametrize(
+        "data,prefix_bits",
+        [
+            # Terminates at the 6th byte with a value above 2^32: the octet
+            # length check alone does not catch this.
+            (bytes.fromhex("ff808080807f"), 7),
+            (bytes(encode_integer(2**32 + 1, 5)), 5),
+            (bytes(encode_integer(2**33, 5)), 5),
+        ],
+    )
+    def test_decode_above_uint32_fails(self, data, prefix_bits):
+        """
+        Values above the uint32 implementation limit are decoding errors,
+        even when the encoding terminates within six octets.
+        """
+        with pytest.raises(HPACKDecodingError):
+            decode_integer(data, prefix_bits)
+
+    def test_decode_uint32_max_round_trips(self):
+        """
+        2^32 itself (the pinned round-trip maximum) still decodes, using a
+        six-octet encoding for small prefixes.
+        """
+        encoded = bytes(encode_integer(2**32, 5))
+        assert decode_integer(encoded, 5) == (2**32, len(encoded))

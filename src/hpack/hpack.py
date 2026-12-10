@@ -22,7 +22,8 @@ INDEX_NONE = b"\x00"
 INDEX_NEVER = b"\x10"
 INDEX_INCREMENTAL = b"\x40"
 
-VARINT_MAX_LENGTH = 5 # octets, enough for encoding prefix + uint32
+VARINT_MAX_LENGTH = 5 # continuation octets; a terminating octet may follow (see VARINT_MAX_VALUE)
+VARINT_MAX_VALUE = 2 ** 32 # implementation limit on decoded integer values
 
 # Precompute 2^i for 1-8 for use in prefix calcs.
 # Zero index is not used but there to save a subtraction
@@ -122,6 +123,13 @@ def decode_integer(data: bytes | memoryview, prefix_bits: int) -> tuple[int, int
     except IndexError as err:
         msg = f"Unable to decode HPACK integer representation from {data!r}"
         raise HPACKDecodingError(msg) from err
+
+    # The octet-length check above only fires on non-terminating
+    # encodings: a value above the uint32 limit can still terminate at
+    # the sixth octet, so bound the value itself as well (RFC 7541 §5.1).
+    if number > VARINT_MAX_VALUE:
+        msg = f"Variable integer representation is too long: {data!r}"
+        raise HPACKDecodingError(msg)
 
     log.debug("Decoded %d, consumed %d bytes", number, index)
 
