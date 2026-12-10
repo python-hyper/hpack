@@ -1,4 +1,6 @@
 import itertools
+import logging
+
 import pytest
 
 from hypothesis import given
@@ -656,6 +658,38 @@ class TestHPACKDecoder:
 
         header = headers[0]
         assert isinstance(header, NeverIndexedHeaderTuple)
+
+    def test_never_indexed_value_not_logged_at_debug(self, caplog):
+        """
+        Values of never-indexed (sensitive) header fields are redacted in
+        decoder DEBUG logs, mirroring the encoder-side redaction.
+        """
+        e = Encoder()
+        data = e.encode(
+            [NeverIndexedHeaderTuple("authorization", "SUPERSECRET123")],
+        )
+
+        d = Decoder()
+        with caplog.at_level(logging.DEBUG, logger="hpack.hpack"):
+            headers = d.decode(data)
+
+        assert headers[0][1] == "SUPERSECRET123"
+        assert "SUPERSECRET123" not in caplog.text
+        assert "SENSITIVE_REDACTED" in caplog.text
+
+    def test_indexed_value_still_logged_at_debug(self, caplog):
+        """
+        Ordinary (non-sensitive) header values remain visible in decoder
+        DEBUG logs.
+        """
+        e = Encoder()
+        data = e.encode([HeaderTuple("x-custom", "visiblevalue")])
+
+        d = Decoder()
+        with caplog.at_level(logging.DEBUG, logger="hpack.hpack"):
+            d.decode(data)
+
+        assert "visiblevalue" in caplog.text
 
     def test_max_header_list_size(self):
         """
