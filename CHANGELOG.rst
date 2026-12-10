@@ -12,6 +12,9 @@ dev
 
 **Bugfixes**
 
+- Decoder debug logs now redact never-indexed (sensitive) header values,
+  mirroring the encoder-side redaction added in 4.2.0.
+
 
 4.2.0 (2026-06-22)
 ------------------
