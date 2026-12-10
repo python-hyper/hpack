@@ -12,6 +12,10 @@ dev
 
 **Bugfixes**
 
+- ``Decoder.header_table_size`` setter now also updates
+  ``max_allowed_table_size``, so configuring the decoder through the public
+  property permits dynamic table size updates up to the configured value.
+
 
 4.2.0 (2026-06-22)
 ------------------
