@@ -474,7 +474,14 @@ class Decoder:
 
     @header_table_size.setter
     def header_table_size(self, value: int) -> None:
+        # Setting the table size also sets the maximum allowed table size:
+        # this is the value an HTTP/2 endpoint advertises via
+        # SETTINGS_HEADER_TABLE_SIZE (once ACKed), which encoder-side
+        # dynamic table size updates are checked against. Receiving a
+        # dynamic table size update does not change the maximum (see
+        # _update_encoding_context, which writes maxsize directly).
         self.header_table.maxsize = value
+        self.max_allowed_table_size = value
 
     def decode(self, data: bytes, raw: bool = False) -> Iterable[HeaderTuple]:
         """
@@ -577,7 +584,9 @@ class Decoder:
         if new_size > self.max_allowed_table_size:
             msg = "Encoder exceeded max allowable table size"
             raise InvalidTableSizeError(msg)
-        self.header_table_size = new_size
+        # Write maxsize directly: the public header_table_size setter also
+        # moves max_allowed_table_size, which a peer update must not do.
+        self.header_table.maxsize = new_size
         return consumed
 
     def _decode_indexed(self, data: bytes | memoryview) -> tuple[HeaderTuple, int]:
