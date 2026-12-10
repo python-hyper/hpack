@@ -47,6 +47,17 @@ def _unicode_if_needed(header: HeaderWeaklyTyped, raw: bool) -> HeaderTuple:
     return header.__class__(name, value)  # type: ignore
 
 
+def _redacted_for_log(header: HeaderTuple) -> HeaderTuple:
+    """
+    Return a copy of a decoded header with a never-indexed (sensitive)
+    value redacted, for safe debug logging. Mirrors the encoder-side
+    redaction in Encoder.add.
+    """
+    if isinstance(header, NeverIndexedHeaderTuple):
+        return NeverIndexedHeaderTuple(header[0], b"SENSITIVE_REDACTED")
+    return header
+
+
 def encode_integer(integer: int, prefix_bits: int) -> bytearray:
     """
     Encodes an integer according to the wacky integer encoding rules
@@ -669,7 +680,7 @@ class Decoder:
 
         log.debug(
             "Decoded %s, total consumed %d bytes, indexed %s",
-            header,
+            _redacted_for_log(header),
             total_consumed,
             should_index,
         )
