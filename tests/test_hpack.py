@@ -347,6 +347,20 @@ class TestHPACKEncoder:
 
         assert out == b'\x82'
 
+    def test_setting_negative_table_size_raises_without_poisoning_encoder(self):
+        e = Encoder()
+        e.encode([('x-test', 'value')])
+        original_entries = list(e.header_table.dynamic_entries)
+
+        with pytest.raises(ValueError, match="non-negative"):
+            e.header_table_size = -1
+
+        assert e.header_table_size == 4096
+        assert e.table_size_changes == []
+        assert e.header_table.resized is False
+        assert list(e.header_table.dynamic_entries) == original_entries
+        assert e.encode([(':method', 'GET')]) == b'\x82'
+
     def test_evicting_header_table_objects(self):
         e = Encoder()
 

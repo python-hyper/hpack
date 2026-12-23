@@ -132,6 +132,21 @@ class TestHeaderTable:
         tbl.maxsize = 0
         assert len(tbl.dynamic_entries) == 0
 
+    def test_negative_maxsize_raises_without_mutation(self):
+        tbl = HeaderTable()
+        tbl.add(b'TestName', b'TestValue')
+        original_entries = list(tbl.dynamic_entries)
+        original_size = tbl._current_size
+        original_maxsize = tbl.maxsize
+
+        with pytest.raises(ValueError, match="non-negative"):
+            tbl.maxsize = -1
+
+        assert tbl.maxsize == original_maxsize
+        assert tbl.resized is False
+        assert tbl._current_size == original_size
+        assert list(tbl.dynamic_entries) == original_entries
+
     def test_shrink_maxsize(self):
         tbl = HeaderTable()
         for i in range(3):
