@@ -283,7 +283,7 @@ class Encoder:
                 # HeaderTuple implies it's a 2-tuple with the sensitive information stored as instance attribute
                 sensitive = not header.indexable
             elif len(header) > 2:
-                sensitive = header[2]
+                sensitive = header[2] or False
 
             new_header = (_to_bytes(header[0]), _to_bytes(header[1]))
             header_block.append(self.add(new_header, sensitive, huffman))

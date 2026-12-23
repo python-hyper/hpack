@@ -10,6 +10,8 @@ dev
 
 **API Changes (Backward Compatible)**
 
+- Support for Python 3.15 has been added.
+
 **Bugfixes**
 
 

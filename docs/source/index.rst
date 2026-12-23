@@ -1,4 +1,4 @@
-hpack: Pure-Python HTTP/2 Header Encoding
+hpack: Pure-Python HTTP/2 HPACK Header Encoding
 =========================================
 
 hpack provides a simple Python interface to the `HPACK`_ compression algorithm,
