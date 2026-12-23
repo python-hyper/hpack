@@ -47,15 +47,9 @@ def _unicode_if_needed(header: HeaderWeaklyTyped, raw: bool) -> HeaderTuple:
     return header.__class__(name, value)  # type: ignore
 
 
-def _redacted_for_log(header: HeaderTuple) -> HeaderTuple:
-    """
-    Return a copy of a decoded header with a never-indexed (sensitive)
-    value redacted, for safe debug logging. Mirrors the encoder-side
-    redaction in Encoder.add.
-    """
-    if isinstance(header, NeverIndexedHeaderTuple):
-        return NeverIndexedHeaderTuple(header[0], b"SENSITIVE_REDACTED")
-    return header
+def _redacted_value_for_log(value: bytes, sensitive: bool) -> bytes:
+    """Return a header value for debug logging, redacting sensitive values."""
+    return b"SENSITIVE_REDACTED" if sensitive else value
 
 
 def encode_integer(integer: int, prefix_bits: int) -> bytearray:
@@ -316,7 +310,7 @@ class Encoder:
         """
         name, value = to_add
 
-        display_value = value if not sensitive else b"SENSITIVE_REDACTED"
+        display_value = _redacted_value_for_log(value, sensitive)
         log.debug(
             "Adding %s=%s to the header table, sensitive:%s, huffman:%s",
             name,
@@ -680,7 +674,7 @@ class Decoder:
 
         log.debug(
             "Decoded %s, total consumed %d bytes, indexed %s",
-            _redacted_for_log(header),
+            (name, _redacted_value_for_log(value, not_indexable)),
             total_consumed,
             should_index,
         )

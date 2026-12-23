@@ -61,6 +61,21 @@ class TestHPACKEncoder:
         ]
         assert e.encode(header_set, huffman=True) == result
 
+    @pytest.mark.parametrize("sensitive, logged_value", [
+        (True, b"SENSITIVE_REDACTED"),
+        (False, b"synthetic-value"),
+    ])
+    def test_add_log_value_uses_sensitivity(self, caplog, sensitive, logged_value):
+        e = Encoder()
+        with caplog.at_level(logging.DEBUG, logger="hpack.hpack"):
+            encoded = e.add((b"x-test", b"synthetic-value"), sensitive)
+
+        records = [record for record in caplog.records
+                   if record.msg == "Adding %s=%s to the header table, sensitive:%s, huffman:%s"]
+        assert len(records) == 1
+        assert records[0].args == (b"x-test", logged_value, sensitive, False)
+        assert Decoder().decode(encoded, raw=True) == [(b"x-test", b"synthetic-value")]
+
     def test_non_sensitive_headers_with_header_tuples(self):
         """
         A header field stored in a HeaderTuple emits a representation that
