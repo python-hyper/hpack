@@ -183,7 +183,7 @@ class Encoder:
     def header_table_size(self, value: int) -> None:
         self.header_table.maxsize = value
         if self.header_table.resized:
-            self.table_size_changes.append(value)
+            self.table_size_changes.append(self.header_table.maxsize)
 
     def encode(self,
                headers: Iterable[\
