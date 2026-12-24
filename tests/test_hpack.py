@@ -905,3 +905,11 @@ class TestDictToIterable:
 
         assert expected_special == received_special
         assert expected_boring == received_boring
+
+    def test_float_header_table_size_coerced_to_int(self) -> None:
+        e = Encoder()
+        e.header_table_size = 100.9  # type: ignore[assignment]
+        assert e.header_table_size == 100
+        assert e.table_size_changes == [100]
+        encoded = e.encode([(b"x", b"y")])
+        assert isinstance(encoded, bytes)
