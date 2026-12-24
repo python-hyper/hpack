@@ -198,11 +198,14 @@ class HeaderTable:
     @maxsize.setter
     def maxsize(self, newmax: int) -> None:
         newmax = int(newmax)
+        if newmax < 0:
+            msg = f"Header table size must be non-negative, got {newmax}"
+            raise ValueError(msg)
         log.debug("Resizing header table to %d from %d", newmax, self._maxsize)
         oldmax = self._maxsize
         self._maxsize = newmax
         self.resized = (newmax != oldmax)
-        if newmax <= 0:
+        if newmax == 0:
             self.dynamic_entries.clear()
             self._current_size = 0
         elif oldmax > newmax:
