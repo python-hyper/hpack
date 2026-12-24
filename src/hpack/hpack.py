@@ -310,11 +310,10 @@ class Encoder:
         """
         name, value = to_add
 
-        display_value = _redacted_value_for_log(value, sensitive)
         log.debug(
             "Adding %s=%s to the header table, sensitive:%s, huffman:%s",
             name,
-            display_value,
+            _redacted_value_for_log(value, sensitive),
             sensitive,
             huffman,
         )
