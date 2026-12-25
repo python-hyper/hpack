@@ -10,7 +10,7 @@ exclude tasks.py
 exclude tests/test_fixtures/*/*.json
 exclude tests/test_hpack_integration.py
 
-include README.rst LICENSE CHANGELOG.rst CONTRIBUTORS.rst pyproject.toml
+include README.rst LICENSE CHANGELOG.rst pyproject.toml
 
 global-exclude *.pyc *.pyo *.swo *.swp *.map *.yml *.DS_Store
 exclude .readthedocs.yaml

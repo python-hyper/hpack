@@ -47,6 +47,11 @@ def _unicode_if_needed(header: HeaderWeaklyTyped, raw: bool) -> HeaderTuple:
     return header.__class__(name, value)  # type: ignore
 
 
+def _redacted_value_for_log(value: bytes, sensitive: bool) -> bytes:
+    """Return a header value for debug logging, redacting sensitive values."""
+    return b"SENSITIVE_REDACTED" if sensitive else value
+
+
 def encode_integer(integer: int, prefix_bits: int) -> bytearray:
     """
     Encodes an integer according to the wacky integer encoding rules
@@ -283,7 +288,7 @@ class Encoder:
                 # HeaderTuple implies it's a 2-tuple with the sensitive information stored as instance attribute
                 sensitive = not header.indexable
             elif len(header) > 2:
-                sensitive = header[2]
+                sensitive = header[2] or False
 
             new_header = (_to_bytes(header[0]), _to_bytes(header[1]))
             header_block.append(self.add(new_header, sensitive, huffman))
@@ -305,11 +310,10 @@ class Encoder:
         """
         name, value = to_add
 
-        display_value = value if not sensitive else b"SENSITIVE_REDACTED"
         log.debug(
             "Adding %s=%s to the header table, sensitive:%s, huffman:%s",
             name,
-            display_value,
+            _redacted_value_for_log(value, sensitive),
             sensitive,
             huffman,
         )
@@ -669,7 +673,7 @@ class Decoder:
 
         log.debug(
             "Decoded %s, total consumed %d bytes, indexed %s",
-            header,
+            (name, _redacted_value_for_log(value, not_indexable)),
             total_consumed,
             should_index,
         )
