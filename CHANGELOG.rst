@@ -14,6 +14,8 @@ dev
 
 **Bugfixes**
 
+- Preserve header fields when copying or pickling ``HeaderTuple`` and
+  ``NeverIndexedHeaderTuple`` objects.
 - Decoder debug logs now redact never-indexed (sensitive) header values,
   mirroring the encoder-side redaction added in 4.2.0.
 
