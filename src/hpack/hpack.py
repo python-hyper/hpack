@@ -407,11 +407,15 @@ class Encoder:
 
     def _encode_table_size_change(self) -> bytes:
         """
-        Produces the encoded form of all header table size change context
-        updates.
+        Signal the smallest and final sizes since the last block (RFC 7541 §4.2).
         """
+        sizes = self.table_size_changes
+        if len(sizes) > 1:
+            smallest, final = min(sizes), sizes[-1]
+            sizes = [smallest] if smallest == final else [smallest, final]
+
         block = b""
-        for size_bytes in self.table_size_changes:
+        for size_bytes in sizes:
             b = encode_integer(size_bytes, 5)
             b[0] |= 0x20
             block += bytes(b)
