@@ -16,6 +16,8 @@ dev
 
 - Decoder debug logs now redact never-indexed (sensitive) header values,
   mirroring the encoder-side redaction added in 4.2.0.
+- ``HPACKDecodingError`` messages for truncated or overlong integers now show
+  the bytes that were read instead of the repr of a ``memoryview``.
 
 
 4.2.0 (2026-06-22)
