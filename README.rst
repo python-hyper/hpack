@@ -1,15 +1,25 @@
-========================================
-hpack: HTTP/2 Header Encoding for Python
-========================================
+=========================================
+hpack: Pure-Python HTTP/2 Header Encoding
+=========================================
 
-.. image:: https://github.com/python-hyper/hpack/workflows/CI/badge.svg
-    :target: https://github.com/python-hyper/hpack/actions
-    :alt: Build Status
-.. image:: https://readthedocs.org/projects/hpack/badge/?version=latest
-    :target: https://hpack.readthedocs.io/en/latest/
-    :alt: Documentation Status
+.. container:: align-center
 
-.. image:: https://raw.github.com/python-hyper/documentation/master/source/logo/hyper-black-bg-white.png
+  |ci| |docs| |pypi|
+
+  .. image:: https://raw.github.com/python-hyper/documentation/master/source/logo/hyper-black-bg-white.png
+    :alt: project logo - python-hyper
+    :align: center
+    :height: 100px
+
+.. |ci| image:: https://github.com/python-hyper/hpack/workflows/CI/badge.svg
+  :target: https://github.com/python-hyper/hpack/actions
+  :alt: Build Status
+.. |docs| image:: https://readthedocs.org/projects/hpack/badge/?version=stable
+  :target: https://python-hyper.org/projects/hpack/
+  :alt: Documentation Status
+.. |pypi| image:: https://img.shields.io/pypi/v/hpack
+  :target: https://pypi.org/project/hpack/
+  :alt: PyPI Version
 
 This library contains the HTTP/2 HPACK header encoding logic for use in Python
 programs that implement HTTP/2. It is used primarily in the `python-hyper/h2`_
@@ -23,13 +33,13 @@ The primary references are:
 
 .. _RFC 7541: https://datatracker.ietf.org/doc/html/rfc7541
 
+You install it like this:
 
-Documentation
-=============
+.. code-block:: shell
 
-Documentation is available at https://hpack.readthedocs.io .
+    pip install hpack
 
-Quickstart:
+You use it like this:
 
 .. code-block:: python
 
@@ -46,6 +56,11 @@ Quickstart:
 
     d = Decoder()
     decoded_headers = d.decode(encoded_bytes)
+
+Documentation
+=============
+
+Documentation is available at: https://python-hyper.org/projects/hpack/
 
 
 Contributing
