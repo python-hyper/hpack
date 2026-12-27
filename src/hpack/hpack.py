@@ -121,11 +121,11 @@ def decode_integer(data: bytes | memoryview, prefix_bits: int) -> tuple[int, int
                     #   > values, which can waste octets and could be used to overflow integer
                     #   > values.  Integer encodings that exceed implementation limits -- in
                     #   > value or octet length -- MUST be treated as decoding errors.
-                    msg = f"Variable integer representation is too long: {data!r}"
+                    msg = f"Variable integer representation is too long: {bytes(data[:index])!r}"
                     raise HPACKDecodingError(msg)
 
     except IndexError as err:
-        msg = f"Unable to decode HPACK integer representation from {data!r}"
+        msg = f"Unable to decode HPACK integer representation from {bytes(data)!r}"
         raise HPACKDecodingError(msg) from err
 
     log.debug("Decoded %d, consumed %d bytes", number, index)

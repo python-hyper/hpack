@@ -1,5 +1,6 @@
 import itertools
 import logging
+import re
 
 import pytest
 
@@ -777,6 +778,34 @@ class TestHPACKDecoder:
         data = b'\x82?a\x87\x84A\x8a\x08\x9d\\\x0b\x81p\xdcy\xa6\x99'
 
         with pytest.raises(HPACKDecodingError):
+            d.decode(data)
+
+    def test_truncated_integer_error_shows_bytes(self):
+        """
+        If an integer is truncated, the error shows the bytes that were read.
+        """
+        d = Decoder()
+        data = b'\x82\xff\x80'
+
+        with pytest.raises(
+            HPACKDecodingError,
+            match=re.escape("integer representation from b'\\xff\\x80'"),
+        ):
+            d.decode(data)
+
+    def test_overlong_integer_error_shows_bytes(self):
+        """
+        If an integer is too long, the error shows the bytes that were read.
+        """
+        d = Decoder()
+        data = b'\x82\xff\xff\xff\xff\xff\xff\x01'
+
+        with pytest.raises(
+            HPACKDecodingError,
+            match=re.escape(
+                "too long: b'\\xff\\xff\\xff\\xff\\xff\\xff'"
+            ),
+        ):
             d.decode(data)
 
     def test_truncated_header_name(self):
