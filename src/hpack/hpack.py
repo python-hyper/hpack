@@ -160,6 +160,8 @@ def _to_bytes(value: bytes | str | Any) -> bytes:
     if t is bytes:
         return value  # type: ignore
     if t is not str:
+        if isinstance(value, bytes):
+            return bytes(value)
         value = str(value)
     return value.encode("utf-8")  # type: ignore
 

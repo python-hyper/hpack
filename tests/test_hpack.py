@@ -29,6 +29,20 @@ def test_to_bytes():
 
 
 class TestHPACKEncoder:
+    @pytest.mark.parametrize("huffman", [False, True])
+    def test_bytes_subclass_headers_round_trip(self, huffman):
+        class Field(bytes):
+            def __str__(self):
+                return "display only"
+
+        headers = {b"x-value": Field(b"\xff"), Field(b":path"): b"/"}
+        block = Encoder().encode(headers, huffman=huffman)
+
+        assert list(Decoder().decode(block, raw=True)) == [
+            (b":path", b"/"),
+            (b"x-value", b"\xff"),
+        ]
+
     # These tests are stolen entirely from the IETF specification examples.
     def test_literal_header_field_with_indexing(self):
         """
