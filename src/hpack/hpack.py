@@ -159,9 +159,12 @@ def _to_bytes(value: bytes | str | Any) -> bytes:
     t = type(value)
     if t is bytes:
         return value  # type: ignore
+    # Normalize bytes subclasses without converting their contents to text.
+    if isinstance(value, bytes):
+        return bytes(value)
     if t is not str:
         value = str(value)
-    return value.encode("utf-8")  # type: ignore
+    return value.encode("utf-8")
 
 
 class Encoder:
